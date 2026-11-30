@@ -4,6 +4,6 @@
 
 #ifdef USE_MYLIFE
 
-#define MYLIFE_VERSION "1.0.37"
+#define MYLIFE_VERSION "1.0.38"
 
 #endif  // USE_MYLIFE
