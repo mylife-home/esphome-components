@@ -3,6 +3,10 @@ import esphome.config_validation as cv
 from esphome.components import text
 from esphome.const import CONF_ID, CONF_MODE
 
+# A platform entry takes its AUTO_LOAD from the platform module, not from
+# __init__.py, so the component's need for light is declared here too.
+AUTO_LOAD = ["light"]
+
 fairy_lights_ns = cg.esphome_ns.namespace("fairy_lights")
 
 FairyLightsText = fairy_lights_ns.class_("FairyLightsText", text.Text)

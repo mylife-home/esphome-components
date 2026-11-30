@@ -5,6 +5,11 @@ from esphome.components.light.types import AddressableLightEffect
 from esphome.components import text
 from esphome.const import CONF_NAME
 
+# engine.h and api.cpp include the light headers, and every .cpp here is compiled
+# whenever any fairy_lights platform is used, so light has to be in the build even
+# when the config declares no light.
+AUTO_LOAD = ["light"]
+
 CONF_PROGRAM_ID = "program"
 
 fairy_lights_ns = cg.esphome_ns.namespace("fairy_lights")

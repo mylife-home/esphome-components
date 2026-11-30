@@ -88,7 +88,7 @@ static std::unique_ptr<MylifeController> create_controller(MylifeClientComponent
 
 #ifdef USE_FAN
 static std::unique_ptr<MylifeController> create_controller(MylifeClientComponent *client, fan::FanState *component) {
-  ESP_LOGI(TAG, "Skipping unsupported component '%s' of type 'Fan'", component->get_name().c_str());
+  ESP_LOGI(TAG, "Skipping unsupported component '%s' of type 'Fan'", LOG_STR_ARG(component->get_log_name()));
   return nullptr;
 }
 #endif
@@ -111,28 +111,28 @@ static std::unique_ptr<MylifeController> create_controller(MylifeClientComponent
     return make_unique<MylifeBinaryLight>(client, component);
   }
 
-  ESP_LOGI(TAG, "Skipping unsupported component '%s' of type 'Light'", component->get_name().c_str());
+  ESP_LOGI(TAG, "Skipping unsupported component '%s' of type 'Light'", LOG_STR_ARG(component->get_log_name()));
   return nullptr;
 }
 #endif
 
 #ifdef USE_COVER
 static std::unique_ptr<MylifeController> create_controller(MylifeClientComponent *client, cover::Cover *component) {
-  ESP_LOGI(TAG, "Skipping unsupported component '%s' of type 'Cover'", component->get_name().c_str());
+  ESP_LOGI(TAG, "Skipping unsupported component '%s' of type 'Cover'", LOG_STR_ARG(component->get_log_name()));
   return nullptr;
 }
 #endif
 
 #ifdef USE_NUMBER
 static std::unique_ptr<MylifeController> create_controller(MylifeClientComponent *client, number::Number *component) {
-  ESP_LOGI(TAG, "Skipping unsupported component '%s' of type 'Number'", component->get_name().c_str());
+  ESP_LOGI(TAG, "Skipping unsupported component '%s' of type 'Number'", LOG_STR_ARG(component->get_log_name()));
   return nullptr;
 }
 #endif
 
 #ifdef USE_SELECT
 static std::unique_ptr<MylifeController> create_controller(MylifeClientComponent *client, select::Select *component) {
-  ESP_LOGI(TAG, "Skipping unsupported component '%s' of type 'Select'", component->get_name().c_str());
+  ESP_LOGI(TAG, "Skipping unsupported component '%s' of type 'Select'", LOG_STR_ARG(component->get_log_name()));
   return nullptr;
 }
 #endif

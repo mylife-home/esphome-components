@@ -89,7 +89,14 @@ MylifeClientComponent::MylifeClientComponent()
  : metadata_(this)
  , logger_(this)
  , rpc_(this) {
-  this->credentials_.client_id = App.get_name().str() + "-" + get_mac_address() + "-mylife";
+   
+  char mac[MAC_ADDRESS_BUFFER_SIZE];
+  get_mac_address_into_buffer(mac);
+
+  std::ostringstream oss;
+  oss << App.get_name().c_str() << "-" << mac << "-mylife";
+
+  this->credentials_.client_id = oss.str();
 }
 
 void MylifeClientComponent::add_on_online_callback(std::function<void(bool)> &&callback) {
@@ -458,7 +465,7 @@ bool MylifeClientComponent::subscribe_(const char *topic, uint8_t qos) {
   } else {
     delay(5);
     ESP_LOGV(TAG, "Subscribe failed for topic='%s'. Will retry later.", topic);
-    this->status_momentary_warning("subscribe", 1000);
+    this->status_momentary_warning(LOG_STR("subscribe"), 1000);
   }
   return ret != 0;
 }
@@ -500,7 +507,7 @@ void MylifeClientComponent::unsubscribe(const std::string &topic) {
   } else {
     delay(5);
     ESP_LOGE(TAG, "Unsubscribe failed for topic='%s'.", topic.c_str());
-    this->status_momentary_warning("unsubscribe", 1000);
+    this->status_momentary_warning(LOG_STR("unsubscribe"), 1000);
   }
 
   auto it = subscriptions_.begin();
@@ -540,7 +547,7 @@ bool MylifeClientComponent::publish(const mqtt::MQTTMessage &message) {
 
   if (!ret) {
     ESP_LOGE(TAG, "Could not send message to topic '%s'.", message.topic.c_str());
-    this->status_momentary_warning("publish", 1000);
+    this->status_momentary_warning(LOG_STR("publish"), 1000);
   }
 
   return ret != 0;

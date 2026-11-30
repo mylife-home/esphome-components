@@ -42,7 +42,12 @@ from esphome.const import (
     CONF_WILL_MESSAGE,
 )
 from esphome.core import coroutine_with_priority, CORE
-from esphome.components.esp32 import add_idf_sdkconfig_option
+from esphome.components.esp32 import (
+    add_idf_component,
+    idf_version,
+    include_builtin_idf_component,
+    request_tls,
+)
 
 def validate_message_just_topic(value):
     value = cv.publish_topic(value)
@@ -73,7 +78,6 @@ MQTT_MESSAGE_SCHEMA = cv.Any(
 mqtt_ns = cg.esphome_ns.namespace("mqtt")
 MQTTMessage = mqtt_ns.struct("MQTTMessage")
 MQTTConfig = mqtt_ns.class_("MQTTConfig", cg.Component)
-MQTTComponentStub = mqtt_ns.class_("MQTTComponentStub")
 
 def validate_config(value):
     # Populate default fields
@@ -133,6 +137,17 @@ async def to_code(config):
     cg.add_define("USE_MQTT_STUB")
     cg.add_global(mqtt_ns.using)
 
+    if CORE.is_esp32:
+        # mqtt_backend_esp32.cpp includes <mqtt_client.h>, and the esp32 component leaves ESP-IDF's
+        # mqtt component out of the build unless something asks for it.
+        # IDF 6.0 moved esp-mqtt to an external component.
+        if idf_version() >= cv.Version(6, 0, 0):
+            add_idf_component(name="espressif/mqtt", ref="1.0.0")
+        else:
+            include_builtin_idf_component("mqtt")
+        # esp-mqtt links transport_ssl.c (esp_tls) even for plain MQTT
+        request_tls()
+
     cg.add(var.set_topic_prefix(config[CONF_TOPIC_PREFIX]))
 
     log_topic = config[CONF_LOG_TOPIC]
@@ -144,27 +159,6 @@ async def to_code(config):
         if CONF_LEVEL in log_topic:
             cg.add(var.set_log_level(logger.LOG_LEVELS[log_topic[CONF_LEVEL]]))
 
-# Re-export MQTT* stuff as normal stuff
-MQTTAlarmControlPanelComponent = MQTTComponentStub
-MQTTBinarySensorComponent = MQTTComponentStub
-MQTTClimateComponent = MQTTComponentStub
-MQTTCoverComponent = MQTTComponentStub
-MQTTFanComponent = MQTTComponentStub
-MQTTJSONLightComponent = MQTTComponentStub
-MQTTSensorComponent = MQTTComponentStub
-MQTTSwitchComponent = MQTTComponentStub
-MQTTTextSensor = MQTTComponentStub
-MQTTNumberComponent = MQTTComponentStub
-MQTTDateComponent = MQTTComponentStub
-MQTTTimeComponent = MQTTComponentStub
-MQTTDateTimeComponent = MQTTComponentStub
-MQTTTextComponent = MQTTComponentStub
-MQTTSelectComponent = MQTTComponentStub
-MQTTButtonComponent = MQTTComponentStub
-MQTTLockComponent = MQTTComponentStub
-MQTTEventComponent = MQTTComponentStub
-MQTTUpdateComponent = MQTTComponentStub
-MQTTValveComponent = MQTTComponentStub
 
 async def register_mqtt_component(var, config):
     pass
