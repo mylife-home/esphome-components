@@ -109,7 +109,7 @@ void MylifeClientComponent::setup() {
 
   this->controllers_ = MylifeControllerFactory::build(this);
   this->metadata_.build(controllers_);
-  
+
   this->set_interval(60000, [this]() {
     this->metadata_.update();
   });
@@ -174,15 +174,19 @@ void MylifeClientComponent::dump_config() {
   }
 }
 
-bool MylifeClientComponent::can_proceed() { return this->is_connected(); }
-
 void MylifeClientComponent::start_dnslookup_() {
+  this->status_set_warning();
+  // No lookup can start before the network is up: there is no DNS server to ask yet.
+  // Stay disconnected, and loop() calls this again as soon as it is up.
+  this->waiting_for_network_ = !network::is_connected();
+  if (this->waiting_for_network_)
+    return;
+
   for (auto &subscription : this->subscriptions_) {
     subscription.subscribed = false;
     subscription.resubscribe_timeout = 0;
   }
 
-  this->status_set_warning();
   this->dns_resolve_error_ = false;
   this->dns_resolved_ = false;
   ip_addr_t addr;
@@ -212,9 +216,12 @@ void MylifeClientComponent::start_dnslookup_() {
     }
     default:
     case ERR_ARG: {
-      // error
+      // The lookup never started, so there is no answer to wait for; loop() tries again in 5 seconds
       ESP_LOGW(TAG, "Error resolving MQTT broker IP address: %d", err);
-      break;
+      this->state_ = MQTT_CLIENT_DISCONNECTED;
+      this->disconnect_reason_ = mqtt::MQTTClientDisconnectReason::DNS_RESOLVE_ERROR;
+      this->connect_begin_ = millis();
+      return;
     }
   }
 
@@ -391,6 +398,9 @@ static void log_disconnect(mqtt::MQTTClientDisconnectReason reason) {
     case mqtt::MQTTClientDisconnectReason::TLS_BAD_FINGERPRINT:
       reason_s = LOG_STR("TLS Bad Fingerprint");
       break;
+    case mqtt::MQTTClientDisconnectReason::DNS_RESOLVE_ERROR:
+      reason_s = LOG_STR("Could not resolve the broker address");
+      break;
     default:
       reason_s = LOG_STR("Unknown");
       break;
@@ -413,7 +423,9 @@ void MylifeClientComponent::loop() {
 
   switch (this->state_) {
     case MQTT_CLIENT_DISCONNECTED:
-      if (millis() - this->connect_begin_ > 5000) {
+      // Back off 5 s after a failed attempt. Without a network no attempt was made, so the first
+      // one starts as soon as the network is up instead of 5 s after boot.
+      if (this->waiting_for_network_ || millis() - this->connect_begin_ > 5000) {
         this->start_dnslookup_();
       }
       break;

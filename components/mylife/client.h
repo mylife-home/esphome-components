@@ -141,8 +141,6 @@ class MylifeClientComponent : public Component {
 
   void on_message(const std::string &topic, const std::string &payload);
 
-  bool can_proceed() override;
-
   void set_reboot_timeout(uint32_t reboot_timeout);
 
   bool can_send();
@@ -206,8 +204,9 @@ class MylifeClientComponent : public Component {
   network::IPAddress ip_;
   bool dns_resolved_{false};
   bool dns_resolve_error_{false};
+  bool waiting_for_network_{false};
   uint32_t reboot_timeout_{300000};
-  uint32_t connect_begin_;
+  uint32_t connect_begin_{0};
   uint32_t last_connected_{0};
   uint32_t start_clean_{0};
   optional<mqtt::MQTTClientDisconnectReason> disconnect_reason_{};
