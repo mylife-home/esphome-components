@@ -127,11 +127,23 @@ void Logger::loop() {
   }));
 }
 
+static std::string tag_to_string(const char *tag) {
+#ifdef USE_ESP8266
+  // tags are stored in flash on ESP8266, so we need to copy them to RAM first
+  char buf[48];
+  strncpy_P(buf, tag, sizeof(buf) - 1);
+  buf[sizeof(buf) - 1] = '\0';
+  return std::string(buf);
+#else
+  return std::string(tag);
+#endif
+}
+
 bool Logger::write(const Timestamp& timestamp, int level, const char *tag, const char *message) {
   auto topic = client_->build_topic("logger");
 
   auto payload = json::build_json([&](JsonObject root) {
-    root["name"] = tag;
+    root["name"] = tag_to_string(tag);
     root["instanceName"] = App.get_name().str() + "-core";
     root["hostname"] = App.get_name().str();
     root["pid"] = 0;
