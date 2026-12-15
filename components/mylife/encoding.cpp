@@ -87,6 +87,22 @@ std::string Encoding::write_int32(int32_t value) {
   return exchange<int32_t>::write(value);
 }
 
+int64_t Encoding::read_int64(const std::string &buffer) {
+  return exchange<int64_t>::read(buffer);
+}
+
+std::string Encoding::write_int64(int64_t value) {
+  return exchange<int64_t>::write(value);
+}
+
+timestamp Encoding::read_datetime(const std::string &buffer) {
+  return timestamp(std::chrono::milliseconds(read_int64(buffer)));
+}
+
+std::string Encoding::write_datetime(timestamp value) {
+  return write_int64(value.time_since_epoch().count());
+}
+
 float Encoding::read_float(const std::string &buffer) {
   return exchange<float>::read(buffer);
 }

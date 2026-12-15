@@ -4,10 +4,17 @@
 
 #ifdef USE_MYLIFE
 
+#include <chrono>
 #include <string>
 
 namespace esphome {
 namespace mylife {
+
+  // An instant as the bus carries it: milliseconds counted from the Unix
+  // epoch, which is system_clock's epoch. Milliseconds in an int64 reach
+  // past year 290000 either way, and they are also what a browser reads as
+  // a date, so the UI needs no scaling.
+  using timestamp = std::chrono::time_point<std::chrono::system_clock, std::chrono::milliseconds>;
 
   class Encoding {
   public:
@@ -29,8 +36,14 @@ namespace mylife {
     static int32_t read_int32(const std::string &buffer);
     static std::string write_int32(int32_t value);
 
+    static int64_t read_int64(const std::string &buffer);
+    static std::string write_int64(int64_t value);
+
     static float read_float(const std::string &buffer);
     static std::string write_float(float value);
+
+    static timestamp read_datetime(const std::string &buffer);
+    static std::string write_datetime(timestamp value);
   };
 
 }  // namespace mylife
